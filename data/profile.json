@@ -1,0 +1,13 @@
+{
+  "id": "user_001",
+  "name": "Иван Иванов",
+  "email": "ivan@example.com",
+  "phone": "+7 (999) 123-45-67",
+  "address": "ул. Примерная, д. 1, кв. 1",
+  "city": "Москва",
+  "postcode": "123456",
+  "avatar": "/uploads/default-avatar.png",
+  "createdAt": "2024-01-15T10:30:00Z",
+  "updatedAt": "2024-01-15T10:30:00Z"
+}
+

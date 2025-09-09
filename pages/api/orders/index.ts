@@ -1,0 +1,39 @@
+import { NextApiRequest, NextApiResponse } from 'next';
+import { readJsonFile } from '@/lib/fsJson';
+
+interface OrderItem {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+}
+
+interface Order {
+  id: string;
+  userId: string;
+  items: OrderItem[];
+  total: number;
+  status: 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  createdAt: string;
+  shippedAt?: string;
+  deliveredAt?: string;
+}
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', ['GET']);
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    const orders = await readJsonFile<Order[]>('orders.json');
+    
+    // In a real app, filter by authenticated user ID
+    // For demo, return all orders
+    res.status(200).json(orders);
+  } catch (error) {
+    console.error('Orders API error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+}
+
