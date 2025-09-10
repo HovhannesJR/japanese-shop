@@ -2,7 +2,9 @@
 export type TeamMember = {
     name: string;
     role: string;
-    photo?: string; // положи фото в public/team/...
+    photo?: string;
+    bio?: string;
+    description?: string;
   };
   
   export const TEAM: TeamMember[] = [
