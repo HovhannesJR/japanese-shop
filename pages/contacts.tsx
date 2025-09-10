@@ -3,6 +3,7 @@ import { withCommonGSP } from '@/lib/withCommonTranslations';
 import { useTranslation } from 'next-i18next';
 import Layout from '@/components/Layout';
 import { MapPin, Phone, Mail, Clock, MessageCircle } from 'lucide-react';
+import StoreYMap from '@/components/StoreYMap';
 
 const ContactsPage: React.FC = () => {
   const { t } = useTranslation('common');
@@ -30,7 +31,9 @@ const ContactsPage: React.FC = () => {
       <div className="container-custom py-8">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-japanese-black mb-4">{t('contacts.title')}</h1>
+          <h1 className="text-4xl font-bold text-japanese-black mb-4">
+            {t('contacts.title')}
+          </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             {t('contacts.description')}
           </p>
@@ -43,16 +46,20 @@ const ContactsPage: React.FC = () => {
               <h2 className="text-2xl font-semibold text-japanese-black mb-6">
                 {t('contacts.subtitle')}
               </h2>
-              
+
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="w-12 h-12 bg-japanese-red rounded-full flex items-center justify-center flex-shrink-0">
                     <Phone className="text-white" size={24} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-japanese-black mb-1">{t('contacts.phone')}</h3>
+                    <h3 className="font-semibold text-japanese-black mb-1">
+                      {t('contacts.phone')}
+                    </h3>
                     <p className="text-gray-600">{contactInfo.phone}</p>
-                    <p className="text-sm text-gray-500">{t('contacts.phoneNote')}</p>
+                    <p className="text-sm text-gray-500">
+                      {t('contacts.phoneNote')}
+                    </p>
                   </div>
                 </div>
 
@@ -61,9 +68,13 @@ const ContactsPage: React.FC = () => {
                     <Mail className="text-white" size={24} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-japanese-black mb-1">{t('contacts.email')}</h3>
+                    <h3 className="font-semibold text-japanese-black mb-1">
+                      {t('contacts.email')}
+                    </h3>
                     <p className="text-gray-600">{contactInfo.email}</p>
-                    <p className="text-sm text-gray-500">{t('contacts.emailNote')}</p>
+                    <p className="text-sm text-gray-500">
+                      {t('contacts.emailNote')}
+                    </p>
                   </div>
                 </div>
 
@@ -72,9 +83,13 @@ const ContactsPage: React.FC = () => {
                     <MapPin className="text-white" size={24} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-japanese-black mb-1">{t('contacts.address')}</h3>
+                    <h3 className="font-semibold text-japanese-black mb-1">
+                      {t('contacts.address')}
+                    </h3>
                     <p className="text-gray-600">{contactInfo.address}</p>
-                    <p className="text-sm text-gray-500">{t('contacts.addressNote')}</p>
+                    <p className="text-sm text-gray-500">
+                      {t('contacts.addressNote')}
+                    </p>
                   </div>
                 </div>
 
@@ -83,9 +98,15 @@ const ContactsPage: React.FC = () => {
                     <Clock className="text-white" size={24} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-japanese-black mb-1">{t('contacts.workingHoursTitle')}</h3>
-                    <p className="text-gray-600">{contactInfo.workingHours.weekdays}</p>
-                    <p className="text-gray-600">{contactInfo.workingHours.weekends}</p>
+                    <h3 className="font-semibold text-japanese-black mb-1">
+                      {t('contacts.workingHoursTitle')}
+                    </h3>
+                    <p className="text-gray-600">
+                      {contactInfo.workingHours.weekdays}
+                    </p>
+                    <p className="text-gray-600">
+                      {contactInfo.workingHours.weekends}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -96,7 +117,7 @@ const ContactsPage: React.FC = () => {
               <h2 className="text-2xl font-semibold text-japanese-black mb-6">
                 {t('contacts.faqTitle')}
               </h2>
-              
+
               <div className="space-y-4">
                 <div>
                   <h3 className="font-medium text-japanese-black mb-2">
@@ -106,7 +127,7 @@ const ContactsPage: React.FC = () => {
                     {t('contacts.faq.deliveryTime.answer')}
                   </p>
                 </div>
-                
+
                 <div>
                   <h3 className="font-medium text-japanese-black mb-2">
                     {t('contacts.faq.canReturn.question')}
@@ -115,7 +136,7 @@ const ContactsPage: React.FC = () => {
                     {t('contacts.faq.canReturn.answer')}
                   </p>
                 </div>
-                
+
                 <div>
                   <h3 className="font-medium text-japanese-black mb-2">
                     {t('contacts.faq.originalProducts.question')}
@@ -133,7 +154,7 @@ const ContactsPage: React.FC = () => {
             <h2 className="text-2xl font-semibold text-japanese-black mb-6">
               {t('contacts.writeToUs')}
             </h2>
-            
+
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -166,10 +187,16 @@ const ContactsPage: React.FC = () => {
                 </label>
                 <select className="input-field">
                   <option value="">{t('contacts.selectSubject')}</option>
-                  <option value="question">{t('contacts.productQuestion')}</option>
+                  <option value="question">
+                    {t('contacts.productQuestion')}
+                  </option>
                   <option value="order">{t('contacts.orderQuestion')}</option>
-                  <option value="delivery">{t('contacts.deliveryQuestion')}</option>
-                  <option value="return">{t('contacts.returnQuestion')}</option>
+                  <option value="delivery">
+                    {t('contacts.deliveryQuestion')}
+                  </option>
+                  <option value="return">
+                    {t('contacts.returnQuestion')}
+                  </option>
                   <option value="other">{t('contacts.otherQuestion')}</option>
                 </select>
               </div>
@@ -203,14 +230,10 @@ const ContactsPage: React.FC = () => {
             <h2 className="text-2xl font-semibold text-japanese-black mb-6 text-center">
               {t('contacts.howToFindUs')}
             </h2>
-            
-            {/* Placeholder for map */}
-            <div className="w-full h-96 bg-gray-200 rounded-lg flex items-center justify-center">
-              <div className="text-center">
-                <MapPin size={48} className="text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">{t('contacts.mapPlaceholder')}</p>
-                <p className="text-sm text-gray-400 mt-2">{contactInfo.address}</p>
-              </div>
+
+            {/* Яндекс.Карта */}
+            <div className="w-full h-96 rounded-lg overflow-hidden">
+              <StoreYMap lat={40.180454} lng={44.505593} />
             </div>
           </div>
         </div>

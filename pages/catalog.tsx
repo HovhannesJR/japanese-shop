@@ -10,6 +10,7 @@ import ProductFilters from '@/components/ProductFilters';
 import { products, categories, brands } from '@/lib/data';
 import { Product, FilterOptions, SearchParams } from '@/types';
 import { Grid, List, SlidersHorizontal, SortAsc } from 'lucide-react';
+type SortBy = NonNullable<SearchParams['sortBy']>;
 
 interface CatalogPageProps {
   initialProducts: Product[];
@@ -29,7 +30,7 @@ const CatalogPage: React.FC<CatalogPageProps> = ({ initialProducts, searchParams
     },
     inStock: false,
   });
-  const [sortBy, setSortBy] = useState<SearchParams['sortBy']>(searchParams.sortBy ?? 'name-asc');
+  const [sortBy, setSortBy] = useState<SortBy>(searchParams.sortBy ?? 'name-asc');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
 
@@ -207,7 +208,7 @@ const CatalogPage: React.FC<CatalogPageProps> = ({ initialProducts, searchParams
                 <SortAsc size={20} className="text-gray-500" />
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SearchParams['sortBy'])}
+                  onChange={(e) => setSortBy(e.target.value as SortBy)}
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-japanese-red focus:border-transparent outline-none"
                 >
                   <option value="name-asc">{t('catalog.nameAscending')}</option>

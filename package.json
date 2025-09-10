@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@pbe/react-yandex-maps": "^1.2.5",
     "framer-motion": "^10.16.16",
     "i18next": "^23.7.6",
     "lucide-react": "^0.294.0",
@@ -31,4 +32,3 @@
     "typescript": "^5"
   }
 }
-

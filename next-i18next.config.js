@@ -1,12 +1,8 @@
-const path = require("path");
-
+// next-i18next.config.js
 module.exports = {
   i18n: {
-    defaultLocale: "ru",
-    locales: ["ru", "en", "hy"], // Russian, English, Armenian
+    defaultLocale: 'ru',            // можешь сделать 'ru' по умолчанию
+    locales: ['ru', 'en', 'hy'],    // русский, английский, армянский
   },
-  defaultNS: "common",
-  ns: ["common"],
-  localePath: path.resolve("./public/locales"),
-  reloadOnPrerender: process.env.NODE_ENV === "development",
+  reloadOnPrerender: process.env.NODE_ENV === 'development',
 };

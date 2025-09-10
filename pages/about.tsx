@@ -2,11 +2,13 @@ import React from 'react';
 import { withCommonGSP } from '@/lib/withCommonTranslations';
 import { useTranslation } from 'next-i18next';
 import Layout from '@/components/Layout';
-import { Award, Users, Globe, Heart, Star, Shield, Truck, Headphones } from 'lucide-react';
+import { Award, Globe, Heart, Star, Shield, Truck, Headphones } from 'lucide-react';
 import Image from 'next/image';
+import { TEAM } from '@/lib/team';
 
 const AboutPage: React.FC = () => {
   const { t } = useTranslation('common');
+
   const stats = [
     { number: '10,000+', label: t('about.stats.clients') },
     { number: '5,000+', label: t('about.stats.products') },
@@ -34,27 +36,6 @@ const AboutPage: React.FC = () => {
       icon: <Award size={32} />,
       title: t('about.innovation'),
       description: t('about.innovationText'),
-    },
-  ];
-
-  const team = [
-    {
-      name: t('about.teamMembers.anna.name'),
-      position: t('about.teamMembers.anna.position'),
-      image: '/images/team/anna.jpg',
-      description: t('about.teamMembers.anna.description'),
-    },
-    {
-      name: t('about.teamMembers.mikhail.name'),
-      position: t('about.teamMembers.mikhail.position'),
-      image: '/images/team/mikhail.jpg',
-      description: t('about.teamMembers.mikhail.description'),
-    },
-    {
-      name: t('about.teamMembers.elena.name'),
-      position: t('about.teamMembers.elena.position'),
-      image: '/images/team/elena.jpg',
-      description: t('about.teamMembers.elena.description'),
     },
   ];
 
@@ -91,15 +72,9 @@ const AboutPage: React.FC = () => {
           <div>
             <h2 className="text-3xl font-bold text-japanese-black mb-6">{t('about.ourStory')}</h2>
             <div className="space-y-4 text-gray-600 leading-relaxed">
-              <p>
-                {t('about.storyParagraph1')}
-              </p>
-              <p>
-                {t('about.storyParagraph2')}
-              </p>
-              <p>
-                {t('about.storyParagraph3')}
-              </p>
+              <p>{t('about.storyParagraph1')}</p>
+              <p>{t('about.storyParagraph2')}</p>
+              <p>{t('about.storyParagraph3')}</p>
             </div>
           </div>
           <div className="relative">
@@ -109,6 +84,7 @@ const AboutPage: React.FC = () => {
                 alt={t('about.japaneseCultureAlt')}
                 fill
                 className="object-cover rounded-lg shadow-lg"
+                priority
               />
             </div>
           </div>
@@ -141,26 +117,33 @@ const AboutPage: React.FC = () => {
           <h2 className="text-3xl font-bold text-japanese-black text-center mb-12">
             {t('about.ourTeam')}
           </h2>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {team.map((member, index) => (
-              <div key={index} className="card p-6 text-center">
+            {TEAM.map((member) => (
+              <div key={member.name} className="card p-6 text-center">
                 <div className="w-32 h-32 relative mx-auto mb-6">
-                  <Image
-                    src={member.image}
-                    alt={member.name}
-                    fill
-                    className="object-cover rounded-full"
-                  />
+                  {member.photo ? (
+                    <Image
+                      src={member.photo}
+                      alt={member.name}
+                      fill
+                      className="object-cover rounded-full"
+                    />
+                  ) : (
+                    <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center text-xl font-semibold text-gray-600">
+                      {member.name?.split(' ').map((p) => p[0]).join('').slice(0, 2)}
+                    </div>
+                  )}
                 </div>
                 <h3 className="text-xl font-semibold text-japanese-black mb-2">
                   {member.name}
                 </h3>
-                <p className="text-japanese-red font-medium mb-4">
-                  {member.position}
-                </p>
-                <p className="text-gray-600 text-sm leading-relaxed">
-                  {member.description}
-                </p>
+                <p className="text-japanese-red font-medium mb-4">{member.role}</p>
+                {(member.bio || member.description) && (
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    {member.bio ?? member.description}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -176,28 +159,36 @@ const AboutPage: React.FC = () => {
               <div className="w-16 h-16 bg-japanese-red rounded-full flex items-center justify-center mx-auto mb-4">
                 <Shield className="text-white" size={32} />
               </div>
-              <h3 className="font-semibold text-japanese-black mb-2">{t('about.originalProducts')}</h3>
+              <h3 className="font-semibold text-japanese-black mb-2">
+                {t('about.originalProducts')}
+              </h3>
               <p className="text-sm text-gray-600">{t('about.originalProductsDesc')}</p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-japanese-red rounded-full flex items-center justify-center mx-auto mb-4">
                 <Truck className="text-white" size={32} />
               </div>
-              <h3 className="font-semibold text-japanese-black mb-2">{t('about.fastDelivery')}</h3>
+              <h3 className="font-semibold text-japanese-black mb-2">
+                {t('about.fastDelivery')}
+              </h3>
               <p className="text-sm text-gray-600">{t('about.fastDeliveryDesc')}</p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-japanese-red rounded-full flex items-center justify-center mx-auto mb-4">
                 <Headphones className="text-white" size={32} />
               </div>
-              <h3 className="font-semibold text-japanese-black mb-2">{t('about.support247')}</h3>
+              <h3 className="font-semibold text-japanese-black mb-2">
+                {t('about.support247')}
+              </h3>
               <p className="text-sm text-gray-600">{t('about.support247Desc')}</p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-japanese-red rounded-full flex items-center justify-center mx-auto mb-4">
                 <Star className="text-white" size={32} />
               </div>
-              <h3 className="font-semibold text-japanese-black mb-2">{t('about.highRating')}</h3>
+              <h3 className="font-semibold text-japanese-black mb-2">
+                {t('about.highRating')}
+              </h3>
               <p className="text-sm text-gray-600">{t('about.highRatingDesc')}</p>
             </div>
           </div>

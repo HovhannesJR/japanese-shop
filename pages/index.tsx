@@ -1,6 +1,6 @@
 import React from 'react';
-import { GetServerSideProps } from 'next';
-import { withCommonGSSP } from '@/lib/withCommonTranslations';
+import { GetStaticProps } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useTranslation } from 'next-i18next';
 import Layout from '@/components/Layout';
 import ProductCard from '@/components/ProductCard';
@@ -16,7 +16,7 @@ interface HomePageProps {
 }
 
 const HomePage: React.FC<HomePageProps> = ({ featuredProducts }) => {
-  const { t, i18n } = useTranslation('common');
+  const { t } = useTranslation('common');
 
   const handleAddToCart = (product: Product) => {
     // TODO: Implement add to cart functionality
@@ -43,7 +43,7 @@ const HomePage: React.FC<HomePageProps> = ({ featuredProducts }) => {
                 {t('hero.description')}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/catalog" className="btn-secondary border-white text-japanese-red bg-white hover:bg-japanese-red hover:text-white flex items-center space-x-2">
+                <Link href="/catalog" className="btn-primary bg-white text-japanese-red hover:bg-gray-100 flex items-center space-x-2">
                   <span>{t('hero.catalogButton')}</span>
                   <ArrowRight size={20} />
                 </Link>
@@ -54,13 +54,14 @@ const HomePage: React.FC<HomePageProps> = ({ featuredProducts }) => {
             </div>
             <div className="relative">
               <div className="aspect-square relative">
-                <Image
-                  src="/categories/main-logo.png"
-                  alt={t('hero.title')}
-                  fill
-                  className="object-cover rounded-lg shadow-2xl"
-                  priority
-                />
+              <Image
+                src="/categories/main-logo.png"
+                alt="Японские товары"
+                fill
+                sizes="(min-width:1024px) 50vw, 100vw"
+                className="object-cover rounded-lg shadow-2xl"
+                priority
+              />
               </div>
             </div>
           </div>
@@ -170,15 +171,16 @@ const HomePage: React.FC<HomePageProps> = ({ featuredProducts }) => {
   );
 };
 
-export const getServerSideProps = withCommonGSSP<{ featuredProducts: Product[] }>(async () => {
+export const getStaticProps: GetStaticProps = async ({ locale }) => {
   // Get featured products (first 8 products)
   const featuredProducts = products.slice(0, 8);
 
   return {
     props: {
       featuredProducts,
+      ...(await serverSideTranslations(locale ?? 'ru', ['common'])),
     },
   };
-});
+};
 
 export default HomePage;

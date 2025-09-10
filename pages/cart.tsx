@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { withCommonGSP } from '@/lib/withCommonTranslations';
+import { GetStaticProps } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useTranslation } from 'next-i18next';
 import Layout from '@/components/Layout';
 import CartItem from '@/components/CartItem';
@@ -163,21 +164,21 @@ const CartPage: React.FC<CartPageProps> = () => {
             <div className="lg:col-span-1">
               <div className="card p-6 sticky top-4">
                 <h2 className="text-xl font-semibold text-japanese-black mb-4">
-                  {t('cart.summary')}
+                  Итого
                 </h2>
                 
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">{t('cart.products')} ({cart.itemCount})</span>
+                    <span className="text-gray-600">Товары ({cart.itemCount})</span>
                     <span className="font-medium">{formatPrice(cart.total)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">{t('cart.delivery')}</span>
-                    <span className="text-green-600 font-medium">{t('cart.free')}</span>
+                    <span className="text-gray-600">Доставка</span>
+                    <span className="text-green-600 font-medium">Бесплатно</span>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
                     <div className="flex justify-between text-lg font-semibold">
-                      <span>{t('cart.toPay')}</span>
+                      <span>К оплате</span>
                       <span className="text-japanese-red">{formatPrice(cart.total)}</span>
                     </div>
                   </div>
@@ -188,14 +189,14 @@ const CartPage: React.FC<CartPageProps> = () => {
                   className="w-full btn-primary flex items-center justify-center space-x-2 py-3"
                 >
                   <ShoppingCart size={20} />
-                  <span>{t('cart.checkout')}</span>
+                  <span>Оформить заказ</span>
                 </button>
 
                 <Link
                   href="/catalog"
                   className="w-full btn-secondary mt-3 text-center block"
                 >
-                  {t('cart.continueShopping')}
+                  Продолжить покупки
                 </Link>
               </div>
             </div>
@@ -207,13 +208,13 @@ const CartPage: React.FC<CartPageProps> = () => {
               <ShoppingCart size={48} className="text-gray-400" />
             </div>
             <h2 className="text-2xl font-semibold text-gray-600 mb-4">
-              {t('cart.emptyCartTitle')}
+              Ваша корзина пуста
             </h2>
             <p className="text-gray-500 mb-8 max-w-md mx-auto">
-              {t('cart.emptyCartDescription')}
+              Добавьте товары в корзину, чтобы оформить заказ
             </p>
             <Link href="/catalog" className="btn-primary">
-              {t('cart.goToCatalog')}
+              Перейти в каталог
             </Link>
           </div>
         )}
@@ -222,6 +223,12 @@ const CartPage: React.FC<CartPageProps> = () => {
   );
 };
 
-export const getStaticProps = withCommonGSP();
+export const getStaticProps: GetStaticProps = async ({ locale }) => {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale ?? 'ru', ['common'])),
+    },
+  };
+};
 
 export default CartPage;
