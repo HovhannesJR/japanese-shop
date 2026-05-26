@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   LOCALE_TO_CURRENCY,
   LOCALE_TO_FORMAT,
@@ -32,10 +32,12 @@ export function useCurrencyFormat() {
   const [rates, setRates] = useState<ExchangeRates>(DEFAULT_RATES);
   const [loading, setLoading] = useState(true);
 
-  // Load exchange rates on mount
+  // Load exchange rates on component mount
   useEffect(() => {
     const loadRates = async () => {
       try {
+        setLoading(true);
+        
         // Check client cache first
         const now = Date.now();
         if (clientCache.rates && now - clientCache.timestamp < CACHE_DURATION) {
@@ -63,12 +65,13 @@ export function useCurrencyFormat() {
     };
 
     loadRates();
-  }, []);
+  }, []); // Only on mount
 
   /**
    * Format a price for the current locale
+   * Memoized to prevent unnecessary recalculations
    */
-  const formatPrice = (price: number): string => {
+  const formatPrice = useCallback((price: number): string => {
     const currency = LOCALE_TO_CURRENCY[locale] || 'RUB';
     const formatLocale = LOCALE_TO_FORMAT[locale] || 'ru-RU';
 
@@ -81,12 +84,12 @@ export function useCurrencyFormat() {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(convertedPrice);
-  };
+  }, [locale, rates]);
 
   /**
    * Get currency symbol for current locale
    */
-  const getCurrencySymbol = (): string => {
+  const getCurrencySymbol = useCallback((): string => {
     const currency = LOCALE_TO_CURRENCY[locale] || 'RUB';
     const formatLocale = LOCALE_TO_FORMAT[locale] || 'ru-RU';
 
@@ -98,12 +101,12 @@ export function useCurrencyFormat() {
 
     const parts = formatter.formatToParts(1);
     return parts.find(part => part.type === 'currency')?.value || currency;
-  };
+  }, [locale]);
 
   /**
    * Convert a price to the target currency
    */
-  const convertPriceToLocale = (price: number, targetLocale: string): number => {
+  const convertPriceToLocale = useCallback((price: number, targetLocale: string): number => {
     const targetCurrency = LOCALE_TO_CURRENCY[targetLocale] || 'RUB';
 
     if (targetCurrency === BASE_CURRENCY || !rates) {
@@ -111,7 +114,7 @@ export function useCurrencyFormat() {
     }
 
     return convertPrice(price, targetCurrency, rates);
-  };
+  }, [rates]);
 
   return {
     formatPrice,
