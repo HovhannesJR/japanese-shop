@@ -8,6 +8,7 @@ import CheckoutForm from '@/components/CheckoutForm';
 import { Cart, CartItem as CartItemType } from '@/types';
 import { ShoppingCart, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useCurrencyFormat } from '@/lib/useCurrencyFormat';
 
 interface CartPageProps {
   // Props will be added when implementing cart state management
@@ -15,6 +16,7 @@ interface CartPageProps {
 
 const CartPage: React.FC<CartPageProps> = () => {
   const { t } = useTranslation('common');
+  const { formatPrice } = useCurrencyFormat();
   const [cart, setCart] = useState<Cart>({
     items: [
       // Mock data - in real app this would come from state management
@@ -99,14 +101,6 @@ const CartPage: React.FC<CartPageProps> = () => {
     
     // In real app, redirect to success page
     alert(t('cart.orderSuccess'));
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 0,
-    }).format(price);
   };
 
   if (isCheckout) {

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'next-i18next';
 import { Cart } from '@/types';
 import { CreditCard, MapPin, User, Phone, Mail } from 'lucide-react';
+import { useCurrencyFormat } from '@/lib/useCurrencyFormat';
 
 interface CheckoutFormProps {
   cart: Cart;
@@ -28,6 +29,7 @@ interface CheckoutFormData {
 
 const CheckoutForm: React.FC<CheckoutFormProps> = ({ cart, onSubmit }) => {
   const { t } = useTranslation('common');
+  const { formatPrice } = useCurrencyFormat();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     register,
@@ -51,14 +53,6 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ cart, onSubmit }) => {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 0,
-    }).format(price);
   };
 
   return (

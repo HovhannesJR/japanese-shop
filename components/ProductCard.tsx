@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useTranslation } from 'next-i18next';
 import { ShoppingCart, Heart } from 'lucide-react';
 import { Product } from '@/types';
+import { useCurrencyFormat } from '@/lib/useCurrencyFormat';
 
 interface ProductCardProps {
   product: Product;
@@ -17,6 +18,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onAddToWishlist 
 }) => {
   const { t } = useTranslation('common');
+  const { formatPrice } = useCurrencyFormat();
   
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -28,14 +30,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
     e.preventDefault();
     e.stopPropagation();
     onAddToWishlist?.(product);
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 0,
-    }).format(price);
   };
 
   return (

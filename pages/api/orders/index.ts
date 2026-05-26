@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { readJsonFile } from '@/lib/fsJson';
+import { requireAuth } from '@/lib/auth';
 
 interface OrderItem {
   productId: string;
@@ -25,12 +26,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+
   try {
     const orders = await readJsonFile<Order[]>('orders.json');
-    
-    // In a real app, filter by authenticated user ID
-    // For demo, return all orders
-    res.status(200).json(orders);
+    const userOrders = orders.filter((order) => order.userId === userId);
+    res.status(200).json(userOrders);
   } catch (error) {
     console.error('Orders API error:', error);
     res.status(500).json({ error: 'Internal server error' });

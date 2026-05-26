@@ -9,6 +9,7 @@ import { Product } from '@/types';
 import { ShoppingCart, Heart, Star, Truck, Shield, RotateCcw, Share2, Minus, Plus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useCurrencyFormat } from '@/lib/useCurrencyFormat';
 
 interface ProductPageProps {
   product: Product;
@@ -16,6 +17,7 @@ interface ProductPageProps {
 
 const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
   const { t } = useTranslation('common');
+  const { formatPrice } = useCurrencyFormat();
   const router = useRouter();
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -47,14 +49,6 @@ const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
       navigator.clipboard.writeText(window.location.href);
       // TODO: Show toast notification
     }
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 0,
-    }).format(price);
   };
 
   const images = product?.images || [product?.image] || [];

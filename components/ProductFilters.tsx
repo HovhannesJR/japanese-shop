@@ -3,6 +3,7 @@ import { useTranslation } from 'next-i18next';
 import { FilterOptions, Brand } from '@/types';
 import { categories, brands } from '@/lib/data';
 import { X, ChevronDown, ChevronUp } from 'lucide-react';
+import { useCurrencyFormat } from '@/lib/useCurrencyFormat';
 
 interface ProductFiltersProps {
   filters: FilterOptions;
@@ -16,6 +17,7 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
   onClearFilters,
 }) => {
   const { t } = useTranslation('common');
+  const { formatPrice } = useCurrencyFormat();
   const [expandedSections, setExpandedSections] = useState({
     categories: true,
     price: true,
@@ -67,14 +69,6 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
       ...filters,
       inStock: checked,
     });
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 0,
-    }).format(price);
   };
 
   const FilterSection: React.FC<{

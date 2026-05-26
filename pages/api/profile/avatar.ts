@@ -1,26 +1,17 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { readJsonFile, writeJsonFile } from '@/lib/fsJson';
+import { requireAuth } from '@/lib/auth';
+import { findUserById, saveUser } from '@/lib/users';
 import fs from 'fs';
 import path from 'path';
-
-interface Profile {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  city: string;
-  postcode: string;
-  avatar: string;
-  createdAt: string;
-  updatedAt: string;
-}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', ['POST']);
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  const userId = requireAuth(req, res);
+  if (!userId) return;
 
   try {
     const { dataUrl } = req.body;
@@ -54,15 +45,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Write file
     fs.writeFileSync(filePath, base64Data, 'base64');
 
-    // Update profile with new avatar URL
-    const currentProfile = await readJsonFile<Profile>('profile.json');
-    const updatedProfile: Profile = {
-      ...currentProfile,
+    const currentUser = await findUserById(userId);
+    if (!currentUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const updatedUser = {
+      ...currentUser,
       avatar: `/uploads/${filename}`,
       updatedAt: new Date().toISOString(),
     };
 
-    await writeJsonFile('profile.json', updatedProfile);
+    await saveUser(updatedUser);
 
     res.status(200).json({ 
       url: `/uploads/${filename}`,

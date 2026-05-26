@@ -1,25 +1,16 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { readJsonFile, writeJsonFile } from '@/lib/fsJson';
-
-interface Profile {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  city: string;
-  postcode: string;
-  avatar: string;
-  createdAt: string;
-  updatedAt: string;
-  passwordHash?: string;
-}
+import { requireAuth } from '@/lib/auth';
+import { hashPassword } from '@/lib/password';
+import { findUserById, saveUser } from '@/lib/users';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', ['POST']);
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  const userId = requireAuth(req, res);
+  if (!userId) return;
 
   try {
     const { email, password, currentPassword } = req.body;
@@ -29,28 +20,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    // Read current profile
-    const currentProfile = await readJsonFile<Profile>('profile.json');
-    
-    // Demo validation - in real app, verify current password
-    if (currentPassword && currentProfile.passwordHash !== 'demo_hash_' + currentPassword) {
+    const currentUser = await findUserById(userId);
+    if (!currentUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (currentPassword && currentUser.passwordHash !== hashPassword(currentPassword)) {
       return res.status(400).json({ error: 'Current password is incorrect' });
     }
 
-    // Update credentials
-    const updatedProfile: Profile = {
-      ...currentProfile,
+    const updatedUser = {
+      ...currentUser,
       email,
-      passwordHash: 'demo_hash_' + password, // Demo hash - in real app use proper hashing
+      passwordHash: hashPassword(password),
       updatedAt: new Date().toISOString(),
     };
 
-    // Save updated profile
-    await writeJsonFile('profile.json', updatedProfile);
-    
-    res.status(200).json({ 
+    await saveUser(updatedUser);
+
+    res.status(200).json({
       message: 'Credentials updated successfully',
-      email: updatedProfile.email 
+      email: updatedUser.email,
     });
   } catch (error) {
     console.error('Credentials API error:', error);

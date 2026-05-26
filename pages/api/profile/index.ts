@@ -1,5 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { readJsonFile, writeJsonFile } from '@/lib/fsJson';
+import { readJsonFile } from '@/lib/fsJson';
+import { requireAuth } from '@/lib/auth';
+import { findUserById, saveUser } from '@/lib/users';
 
 interface Profile {
   id: string;
@@ -15,6 +17,9 @@ interface Profile {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+
   try {
     if (req.method === 'GET') {
       const profile = await readJsonFile<Profile>('profile.json');
@@ -27,24 +32,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: 'Name, email, and phone are required' });
       }
 
-      // Read current profile
-      const currentProfile = await readJsonFile<Profile>('profile.json');
-      
-      // Update profile
-      const updatedProfile: Profile = {
-        ...currentProfile,
+      const currentUser = await findUserById(userId);
+      if (!currentUser) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const updatedUser = {
+        ...currentUser,
         name,
         phone,
         email,
-        address: address || currentProfile.address,
-        city: city || currentProfile.city,
-        postcode: postcode || currentProfile.postcode,
+        address: address || currentUser.address,
+        city: city || currentUser.city,
+        postcode: postcode || currentUser.postcode,
         updatedAt: new Date().toISOString(),
       };
 
-      // Save updated profile
-      await writeJsonFile('profile.json', updatedProfile);
-      
+      await saveUser(updatedUser);
+
+      const { passwordHash: _, ...updatedProfile } = updatedUser;
       res.status(200).json(updatedProfile);
     } else {
       res.setHeader('Allow', ['GET', 'PUT']);

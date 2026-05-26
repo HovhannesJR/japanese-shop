@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { CartItem as CartItemType } from '@/types';
+import { useCurrencyFormat } from '@/lib/useCurrencyFormat';
 
 interface CartItemProps {
   item: CartItemType;
@@ -13,15 +14,8 @@ interface CartItemProps {
 
 const CartItem: React.FC<CartItemProps> = ({ item, onUpdateQuantity, onRemoveItem }) => {
   const { t } = useTranslation('common');
+  const { formatPrice } = useCurrencyFormat();
   const { product, quantity } = item;
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 0,
-    }).format(price);
-  };
 
   const handleQuantityChange = (newQuantity: number) => {
     if (newQuantity > 0) {

@@ -16,6 +16,7 @@ export async function readJsonFile<T>(filename: string): Promise<T> {
 
 export async function writeJsonFile<T>(filename: string, data: T): Promise<void> {
   try {
+    ensureDataDir();
     const filePath = path.join(DATA_DIR, filename);
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
   } catch (error) {

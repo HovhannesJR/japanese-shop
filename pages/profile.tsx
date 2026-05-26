@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { withCommonGSP } from '@/lib/withCommonTranslations';
 import { useTranslation } from 'next-i18next';
 import Layout from '@/components/Layout';
 import Seo from '@/components/Seo';
 import AvatarUpload from '@/components/AvatarUpload';
-import { User, Save, Lock, Package } from 'lucide-react';
-import Image from 'next/image';
+import { useAuth } from '@/lib/useAuth';
+import { useCurrencyFormat } from '@/lib/useCurrencyFormat';
+import { User, Save, Lock, Package, LogOut } from 'lucide-react';
 
 interface Profile {
   id: string;
@@ -40,16 +42,36 @@ interface Order {
 
 const ProfilePage: React.FC = () => {
   const { t } = useTranslation('common');
+  const { formatPrice } = useCurrencyFormat();
+  const router = useRouter();
+  const { loading: authLoading, isAuthenticated, logout } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'personal' | 'security' | 'orders'>('personal');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.replace(`/login?returnUrl=${encodeURIComponent('/profile')}`);
+    }
+  }, [authLoading, isAuthenticated, router]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
     fetchProfile();
     fetchOrders();
-  }, []);
+  }, [isAuthenticated]);
+
+  const onLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   const fetchProfile = async () => {
     try {
@@ -82,7 +104,7 @@ const ProfilePage: React.FC = () => {
     setTimeout(() => setMessage(null), 3000);
   };
 
-  if (loading) {
+  if (authLoading || !isAuthenticated || loading) {
     return (
       <Layout title={`${t('profile.title')} - ${t('title')}`}>
         <div className="container-custom py-8">
@@ -103,9 +125,20 @@ const ProfilePage: React.FC = () => {
       <Layout>
         <div className="container-custom py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-japanese-black mb-2">{t('profile.title')}</h1>
-          <p className="text-gray-600">{t('profile.subtitle')}</p>
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-japanese-black mb-2">{t('profile.title')}</h1>
+            <p className="text-gray-600">{t('profile.subtitle')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            disabled={isLoggingOut}
+            className="btn-secondary flex items-center justify-center space-x-2 shrink-0 disabled:opacity-50"
+          >
+            <LogOut size={18} />
+            <span>{isLoggingOut ? t('auth.loggingOut') : t('auth.logout')}</span>
+          </button>
         </div>
 
         {/* Message */}
@@ -448,13 +481,7 @@ const SecurityForm: React.FC<{
 // Orders Table Component
 const OrdersTable: React.FC<{ orders: Order[] }> = ({ orders }) => {
   const { t } = useTranslation('common');
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 0,
-    }).format(price);
-  };
+  const { formatPrice } = useCurrencyFormat();
 
   const getStatusColor = (status: string) => {
     switch (status) {
